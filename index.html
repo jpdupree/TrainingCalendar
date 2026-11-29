@@ -45,6 +45,21 @@ h1 .thin{color:var(--dim);font-weight:600}
 #ready .normal b,#ready .above b{color:var(--recovery)}
 #ready .stale b{color:var(--faint)}
 
+.fuel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 13px;margin:2px 0 4px}
+.fuel h2{font-size:19px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fuel h2 small{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--dim);letter-spacing:0;text-transform:none}
+.fuel svg{display:block;width:100%;height:auto;margin:8px 0 2px}
+.fuel .counters{margin-top:8px}
+.fuel .counter{background:var(--card2)}
+.fuel .ok b{color:var(--recovery)}
+.fuel .warn b{color:var(--build)}
+.fuel .flat b{color:var(--faint)}
+.fuel .tgt{font-size:13.5px;color:var(--dim);margin-top:9px}
+.fuel .tgt b{color:var(--text);font-family:var(--mono);font-weight:500}
+.fuel .tgt .under{color:var(--build)}
+.fuel .flag{margin-top:9px;font-size:13px;color:var(--build);border:1px solid var(--build);border-radius:8px;padding:6px 9px}
+.fuel .empty{font-size:13.5px;color:var(--dim);padding:14px 0 4px}
+
 .seasons{display:flex;gap:6px;flex-wrap:wrap;padding:4px 2px 0}
 .seasons button{font-family:var(--disp);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--card)}
 .seasons button[aria-pressed="true"]{color:var(--text);border-color:var(--build)}
@@ -110,6 +125,8 @@ footer b{color:var(--dim)}
   <div class="counters" id="counters"></div>
   <div class="counters" id="ready" aria-label="Morning readiness from Coros"></div>
 </header>
+
+<section class="fuel" id="fuel" aria-labelledby="fuelh"></section>
 
 <div class="ribbonwrap"><div class="ribbon" id="ribbon"></div></div>
 <div class="rlegend">
@@ -616,6 +633,119 @@ const READY = {date:'2026-11-28', hrv:41, lo:35, hi:55, status:'normal', recover
     '<div class="counter '+(stale?'stale':READY.status)+'"><b>'+READY.hrv+'</b><span>hrv &middot; '+READY.lo+'&ndash;'+READY.hi+' ms</span></div>'+
     '<div class="counter'+(stale?' stale':'')+'"><b>'+(READY.recovery==null?'&mdash;':READY.recovery+'%')+'</b><span>recovery</span></div>'+
     '<div class="counter"><b>'+fmt(READY.date)+'</b><span>'+(stale?'stale &middot; sync coros':'coros sync')+'</span></div>';
+})();
+
+/* Weight & fuel (started 11/30/26). Rows are added by the daily check-in from what
+   Jason reports: [date, morning weight lb, calories eaten, protein g, watch workout cal].
+   Use null for anything not reported. Targets mirror CLAUDE.md (Nutrition): base day
+   1,800 cal plus half the watch's workout calories, never under 1,600, protein 130-150 g.
+   The trend uses the 7-day average; the rate is a 3-week regression so single days
+   (water, salt, travel) don't swing it. */
+const FUEL = {goal:155, start:'2026-11-30', base:1800, floor:1600, protein:[130,150],
+  log:[
+  ]};
+(function fuel(){
+  const el=document.getElementById('fuel');
+  if(!el)return;
+  const F=FUEL,DAY=86400000,num=n=>Math.round(n).toLocaleString('en-US');
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const t0=new Date();t0.setHours(0,0,0,0);
+  const ws=F.log.filter(r=>r[1]!=null).map(r=>({d:pdate(r[0]),w:r[1]}));
+  const avgAt=d=>{const p=ws.filter(q=>q.d<=d&&(d-q.d)/DAY<7);return p.length?mean(p.map(q=>q.w)):null;};
+  const last=ws.length?ws[ws.length-1]:null;
+  const avgNow=last?avgAt(last.d):null;
+  let avgPrev=null;
+  if(last){const d=new Date(last.d.getTime()-7*DAY);if(ws.some(q=>q.d<=d))avgPrev=avgAt(d);}
+  /* lb lost per week (positive = losing), from the last 21 days; needs 5+ weigh-ins over 7+ days */
+  let rate=null;
+  if(last){
+    const p=ws.filter(q=>(last.d-q.d)/DAY<21);
+    if(p.length>=5&&(last.d-p[0].d)/DAY>=7){
+      const xs=p.map(q=>(q.d-p[0].d)/DAY),ys=p.map(q=>q.w),mx=mean(xs),my=mean(ys);
+      let n=0,dd=0;xs.forEach((x,i)=>{n+=(x-mx)*(ys[i]-my);dd+=(x-mx)*(x-mx);});
+      if(dd)rate=-n/dd*7;
+    }
+  }
+  const head='<h2 id="fuelh">Weight &amp; fuel <small>goal '+F.goal+' lb</small></h2>';
+
+  /* today's target: run-type days add half the watch's workout calories */
+  let runDay=false;
+  const wi=weekIdxOn(NOW.weeks);
+  if(wi>=0){const w=NOW.weeks[wi],k=Math.round((t0-pdate(w.s))/DAY),dy=w.d[k];if(dy)runDay=['run','long','vert','night'].includes(dy[1]);}
+  const tgtToday='Today: <b>'+num(F.base)+'</b> cal'+(runDay?' + &frac12; the watch&rsquo;s workout cal':'')+
+    ' &middot; <b>'+F.protein[0]+'&ndash;'+F.protein[1]+' g</b> protein &middot; floor '+num(F.floor);
+
+  /* yesterday vs target */
+  const yr=F.log.find(r=>r[0]===iso(new Date(t0.getTime()-DAY))&&r[2]!=null);
+  let tgtY='';
+  if(yr){
+    const goalCal=F.base+Math.round((yr[4]||0)/2);
+    tgtY='<br>Yesterday: <b'+(yr[2]<F.floor?' class="under"':'')+'>'+num(yr[2])+'</b> / '+num(goalCal)+' cal'+
+      (yr[3]!=null?' &middot; <b'+(yr[3]<F.protein[0]?' class="under"':'')+'>'+yr[3]+' g</b> protein':'');
+  }
+
+  /* under-fueling flags: the 2025 pattern was losing fast on too little food */
+  const flags=[];
+  const cals=F.log.filter(r=>r[2]!=null).slice(-3);
+  if(cals.filter(r=>r[2]<F.floor).length>=2)flags.push('Under '+num(F.floor)+' cal on 2 of the last 3 logged days. That&rsquo;s last year&rsquo;s pattern &mdash; eat more today.');
+  const fresh=READY.date&&(t0-pdate(READY.date))/DAY<=1;
+  if(rate!=null&&rate>1.25&&fresh&&(READY.status==='low'||READY.status==='below'))
+    flags.push('Losing '+rate.toFixed(1)+' lb/wk with HRV below range. Eat at maintenance today.');
+
+  if(!last){
+    el.innerHTML=head+'<p class="empty">Tracking starts '+fmt(F.start)+'. The chart fills in from the first morning weigh-in.</p>'+
+      '<p class="tgt">'+tgtToday+tgtY+'</p>'+flags.map(f=>'<p class="flag">'+f+'</p>').join('');
+    return;
+  }
+
+  /* chart */
+  const Wd=340,Hd=150,pl=28,pr=40,pt=8,pb=18;
+  const d0=pdate(F.start)<ws[0].d?pdate(F.start):ws[0].d;
+  const dEnd=new Date(Math.max(d0.getTime()+27*DAY,last.d.getTime()+3*DAY));
+  const vals=ws.map(q=>q.w);
+  const yMax=Math.ceil(Math.max(...vals)+1),yMin=Math.floor(Math.min(F.goal,...vals)-1);
+  const X=d=>pl+(d-d0)/(dEnd-d0)*(Wd-pl-pr),Y=w=>pt+(yMax-w)/(yMax-yMin)*(Hd-pt-pb);
+  const C={line:css('--line'),dim:css('--dim'),faint:css('--faint'),avg:css('--build'),goal:css('--recovery')};
+  let g='';
+  const step=yMax-yMin>12?5:2;
+  for(let v=Math.ceil(yMin/step)*step;v<=yMax;v+=step){
+    g+=`<line x1="${pl}" y1="${Y(v)}" x2="${Wd-pr}" y2="${Y(v)}" stroke="${C.line}" stroke-width="1"/>`+
+       `<text x="${pl-4}" y="${Y(v)+3}" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="${C.faint}">${v}</text>`;
+  }
+  /* pace guides from the first 7-day average: 0.5 and 1 lb/week */
+  const a0=avgAt(ws[0].d),wk=(dEnd-ws[0].d)/DAY/7;
+  [[0.5,'&minus;&frac12;/wk'],[1,'&minus;1/wk']].forEach(([r,lab])=>{
+    const ye=a0-r*wk;
+    g+=`<line x1="${X(ws[0].d)}" y1="${Y(a0)}" x2="${X(dEnd)}" y2="${Y(ye)}" stroke="${C.faint}" stroke-width="1" stroke-dasharray="2 3"/>`+
+       `<text x="${X(dEnd)+3}" y="${Y(ye)+3}" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="${C.faint}">${lab}</text>`;
+  });
+  g+=`<line x1="${pl}" y1="${Y(F.goal)}" x2="${Wd-pr}" y2="${Y(F.goal)}" stroke="${C.goal}" stroke-width="1.5" stroke-dasharray="5 4"/>`+
+     `<text x="${Wd-pr+3}" y="${Y(F.goal)+3}" font-family="IBM Plex Mono,monospace" font-size="9" fill="${C.goal}">${F.goal}</text>`;
+  g+=ws.map(q=>`<circle cx="${X(q.d)}" cy="${Y(q.w)}" r="2.5" fill="${C.dim}"/>`).join('');
+  if(ws.length>1)g+=`<polyline points="${ws.map(q=>X(q.d)+','+Y(avgAt(q.d))).join(' ')}" fill="none" stroke="${C.avg}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g+=`<text x="${pl}" y="${Hd-4}" font-family="IBM Plex Mono,monospace" font-size="9" fill="${C.faint}">${fmt(iso(d0))}</text>`+
+     `<text x="${Wd-pr}" y="${Hd-4}" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="${C.faint}">${fmt(iso(dEnd))}</text>`;
+  const label=`Morning weight: ${ws.length} weigh-in${ws.length>1?'s':''} from ${fmt(F.log.find(r=>r[1]!=null)[0])}, latest ${last.w} lb, 7-day average ${avgNow.toFixed(1)} lb. Goal ${F.goal} lb.`;
+  const svg=`<svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="${label}">${g}</svg>`;
+
+  /* stat tiles */
+  const diff=avgPrev!=null?avgNow-avgPrev:null;
+  const t1=`<div class="counter"><b>${avgNow.toFixed(1)}</b><span>7-day avg${diff!=null?' &middot; '+(diff>0?'+':'')+diff.toFixed(1):''}</span></div>`;
+  const left=avgNow-F.goal;
+  let eta='';
+  if(left<=0)eta='goal reached';
+  else if(rate!=null&&rate>0.1){const d=new Date(t0.getTime()+left/rate*7*DAY);eta='~'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate();}
+  else eta='to goal';
+  const t2=`<div class="counter${left<=0?' ok':''}"><b>${left<=0?'0':left.toFixed(1)}</b><span>lb &middot; ${eta}</span></div>`;
+  let t3;
+  if(rate==null)t3='<div class="counter flat"><b>&mdash;</b><span>lb/wk &middot; needs a week</span></div>';
+  else if(rate>1.25)t3=`<div class="counter warn"><b>${rate.toFixed(1)}</b><span>lb/wk &middot; too fast</span></div>`;
+  else if(rate>=0.25)t3=`<div class="counter ok"><b>${rate.toFixed(1)}</b><span>lb/wk &middot; on pace</span></div>`;
+  else t3=`<div class="counter flat"><b>${rate<0?'+'+(-rate).toFixed(1):rate.toFixed(1)}</b><span>lb/wk &middot; ${rate<0?'gaining':'stalled'}</span></div>`;
+
+  el.innerHTML=head+svg+'<div class="counters">'+t1+t2+t3+'</div>'+
+    '<p class="tgt">'+tgtToday+tgtY+'</p>'+flags.map(f=>'<p class="flag">'+f+'</p>').join('');
 })();
 
 /* PWA install: manifest + icons inlined as data URIs so the single-file rule holds.
