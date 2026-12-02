@@ -351,7 +351,7 @@ const W27 = [
 {n:3,s:'2026-11-30',e:'2026-12-06',ph:'bridge',t:'Recovery 3 — back to routine',load:25,
  f:'Ease back into a normal week: easy runs, climbing, and the FIRST light leg-strength session, the base for the Swiss Alps. Bodyweight only and well short of effort, so the usual days-long squat soreness never starts; it fades for good once sessions are frequent. Tibialis raises for the left ankle. No heavy legs in the 48 h before the long run. The December crater guard starts here: keep the routine even with no race on the calendar.',
  d:[['Mon 11/30','run','Easy 2 mi','Zone 2, flat, solo (moved from Sun 11/29). Calorie tracking starts today. HRV 45 (normal; 34–54), sleep 7h14. Weight 170.2. Done. 2.0 mi, 21:00 (10:26/mi), avg HR 131. Food: ~1,945 cal, ~118 g protein.'],
-    ['Tue 12/1','run','Easy 4 mi','Zone 2. HRV 47 (normal; 34–54), sleep 5h55, recovery 85% after. Done. 5.5 mi, 1:00:03 (10:30/mi moving), avg HR 143; felt very easy. 1.5 mi over plan, HR above easy. Knee noticeable during, no ache after; improving.'],
+    ['Tue 12/1','run','Easy 4 mi','Zone 2. HRV 47 (normal; 34–54), sleep 5h55, recovery 85% after. Done. 5.5 mi, 1:00:03 (10:30/mi moving), avg HR 143; felt very easy. 1.5 mi over plan, HR above easy. Knee noticeable during, no ache after; improving. Weight 168.2. Food: ~2,150 cal, ~105 g protein.'],
     ['Wed 12/2','climb','Climbing + light legs','Bodyweight: squats 2×8, split squats 2×6/leg, step-downs 2×8/leg, calf raises 2×12, tibialis raises 2×15. Stop with plenty left. If the right knee (mid-range pain, kneecap) is still there: squats and split squats shallow and pain-free only, swap step-downs for clamshells 2×15 and side-lying leg raises 2×12.'],
     ['Thu 12/3','run','Easy 4 mi','Zone 2.'],
     ['Fri 12/4','rest','Rest','—'],
@@ -622,7 +622,7 @@ window.addEventListener('load',()=>{const el=CUR>=0&&document.getElementById('we
    routine (or any session touching the repo). status comes from the Coros
    sleep-HRV assessment: low | below | normal | above. Shows stale styling when
    the date is more than a day old so old numbers never pass as fresh. */
-const READY = {date:'2026-12-01', hrv:47, lo:34, hi:54, status:'normal', recovery:85};
+const READY = {date:'2026-12-01', hrv:47, lo:34, hi:54, status:'normal', recovery:100};
 (function readiness(){
   const el=document.getElementById('ready');
   if(!el||!READY.date)return;
@@ -644,7 +644,8 @@ const READY = {date:'2026-12-01', hrv:47, lo:34, hi:54, status:'normal', recover
 const FUEL = {goal:155, start:'2026-11-30', base:1800, floor:1600, protein:[130,150],
   log:[
     ['2026-11-30',170.2,1945,118,225],
-    ['2026-12-01',168.2,null,null,688]
+    ['2026-12-01',168.2,2150,105,688],
+    ['2026-12-02',167.6,null,null,null]
   ]};
 (function fuel(){
   const el=document.getElementById('fuel');
