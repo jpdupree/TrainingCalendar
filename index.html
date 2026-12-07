@@ -638,10 +638,10 @@ const READY = {date:'2026-12-07', hrv:53, lo:34, hi:50, status:'above', recovery
 /* Weight & fuel (started 11/30/26). Rows are added by the daily check-in from what
    Jason reports: [date, morning weight lb, calories eaten, protein g, watch workout cal].
    Use null for anything not reported. Targets mirror CLAUDE.md (Nutrition): base day
-   1,800 cal plus half the watch's workout calories, never under 1,600, protein 130-150 g.
+   1,800 cal plus half the watch's workout calories, never under 1,600, protein 100-130 g (eased 12/7: calories first).
    The trend uses the 7-day average; the rate is a 3-week regression so single days
    (water, salt, travel) don't swing it. */
-const FUEL = {goal:155, start:'2026-11-30', base:1800, floor:1600, protein:[130,150],
+const FUEL = {goal:155, start:'2026-11-30', base:1800, floor:1600, protein:[100,130],
   log:[
     ['2026-11-30',170.2,1945,118,225],
     ['2026-12-01',168.2,2150,105,688],
