@@ -364,8 +364,17 @@ const W27 = [
     ['Wed 12/9','rest','Rest (DEKA setup)','Run dropped: straight from work to DEKA World Championships setup. Legs skipped this week; restart next week. HRV 53 (above; 33–49), sleep 6h25. Weight 168.8. Food: ~2,595 cal, ~75 g protein (on-the-go day; ~540 mg caffeine).'],
     ['Thu 12/10','travel','DEKA Worlds — producing','Long day on your feet. Pack real food and water for the venue. Sleep beats an early run this week. HRV 47 (normal; 33–49), sleep 6h38. On feet most of the day (watch logged 2.0 mi of walking in 1:24, avg HR 104). Food: ~1,810 cal, ~72 g protein (under maintenance).','FILM'],
     ['Fri 12/11','travel','DEKA Worlds — producing','Optional: easy 2–3 mi before call time, only if you slept 7 h+. Otherwise skip it. No run. HRV 33 (bottom of normal; 33–49), sleep 8h37.','FILM'],
-    ['Sat 12/12','travel','DEKA Worlds — producing','—','FILM'],
-    ['Sun 12/13','rest','Game day at home','Rest day. Enjoy it. Water between drinks, and an early-ish night before base starts Monday.']]}
+    ['Sat 12/12','travel','DEKA Worlds — producing','HRV 46 (normal; 33–47), sleep 7h10. No run.','FILM'],
+    ['Sun 12/13','rest','Game day at home','Rest day. Enjoy it. Water between drinks, and an early-ish night before base starts Monday. Counts as this week\'s free meal.']]},
+{n:5,s:'2026-12-14',e:'2026-12-20',ph:'build',t:'Base 1 — routine restarts',load:30,
+ f:'First winter base week. Four easy runs (~15 mi), two climbing days, two light leg sessions. Only one leg session in the last two weeks, so restart at the 12/2 level: bodyweight, well short of effort, so the days-long squat soreness never starts. The long run moves to Sunday this week so Thursday\'s legs sit 72 h before it. Knee: shallow, pain-free squats only; stop a run if it gets louder than "noticeable". December crater guard: the routine is the goal, not the mileage. Back to the normal calorie deficit after event week.',
+ d:[['Mon 12/14','run','Easy 3 mi + light legs','Zone 2, flat. Day after game day, so truly easy. Legs after: squats (shallow, pain-free) 2×8, split squats 2×6/leg, clamshells 2×15, side-lying leg raises 2×12, calf raises 2×12, tibialis raises 2×15. Stop with plenty left.'],
+    ['Tue 12/15','climb','Climbing','Easy to moderate. No legs today.'],
+    ['Wed 12/16','run','Easy 4 mi','Zone 2.'],
+    ['Thu 12/17','climb','Climbing + light legs','Same bodyweight set as Monday. Add step-downs 2×8/leg only if the knee is quiet; otherwise keep clamshells.'],
+    ['Fri 12/18','run','Easy 3 mi','Zone 2. Easy bike instead if HRV is below range two mornings running.'],
+    ['Sat 12/19','rest','Rest or easy walk','Walk 30–45 min if you feel like moving.'],
+    ['Sun 12/20','long','Easy trail 5 mi','Walk the climbs and downhills if the knee talks. Practice 250–300 cal/hr if over an hour.']]}
 ];
 
 const SEASONS = [
@@ -622,7 +631,7 @@ window.addEventListener('load',()=>{const el=CUR>=0&&document.getElementById('we
    routine (or any session touching the repo). status comes from the Coros
    sleep-HRV assessment: low | below | normal | above. Shows stale styling when
    the date is more than a day old so old numbers never pass as fresh. */
-const READY = {date:'2026-12-11', hrv:33, lo:33, hi:49, status:'normal', recovery:100};
+const READY = {date:'2026-12-12', hrv:46, lo:33, hi:47, status:'normal', recovery:100};
 (function readiness(){
   const el=document.getElementById('ready');
   if(!el||!READY.date)return;
