@@ -390,8 +390,8 @@ const W27 = [
     ['Tue 12/29','run','Cool Runnings, easy 4–5 mi','Group run at social pace: run with your friends, no HR target. Keep the distance to about 5 mi this first week back (feet still rebuilding skin from RDL). Weigh-in first thing. HRV 45 (normal; 33–47), sleep 6h30 (up 4:14 AM). Weight 173.0 (tracking restart). Done. 5.1 mi, 56:57 (11:08/mi), avg HR 133 (early spike from a loose strap; steady ~126 once tightened). Ball of left foot a little tender after. Food: ~1,935 cal, ~86 g protein.'],
     ['Wed 12/30','climb','Climbing + light legs','HRV 45 (normal; 33–47), sleep 8h37. Weight 172.2. No climbing or legs; rest day instead. Left foot tenderness is skin only. Food: ~1,745 cal, ~101 g protein. Squats (shallow, pain-free) 2×8, split squats 2×6/leg, clamshells 2×15, side-lying leg raises 2×12, calf raises 2×12, tibialis raises 2×15. Stop with plenty left.'],
     ['Thu 12/31','run','Easy 4 mi','Zone 2. Run it in the morning, before New Year\'s Eve. NYE dinner is this week\'s free meal. HRV 38 (normal; 34–48), sleep 4h05 (up 3:45 AM). Weight 172.6. Done. 5.9 mi, 58:06 (9:51/mi), avg HR 148, then an F3 workout: 28 min, 1.0 mi of running, avg HR 136, with jump squats (counts as this week\'s first leg session). Knee really good, not perfect. Ball of left foot still slightly tender, smaller spot; no pain from the top or hopping. Food: ~2,865 cal, ~81 g protein (NYE free meal, rough estimate).'],
-    ['Fri 1/1','rest','New Year\'s Day: rest or walk','Walk 30–45 min if you feel like it. Food: ~2,100 cal, ~92 g protein.'],
-    ['Sat 1/2','rest','Light legs + walk','No squats or split squats: Thursday\'s jump squats covered those and the long run is Sunday. Just clamshells 2×15, side-lying leg raises 2×12, tibialis raises 2×15, then a walk.'],
+    ['Fri 1/1','rest','New Year\'s Day: rest or walk','Walk 30–45 min if you feel like it. HRV 34 (normal; 33–47), sleep 7h58 (bed 1:37 AM). No activity recorded. Food: ~2,100 cal, ~92 g protein.'],
+    ['Sat 1/2','rest','Light legs + walk','No squats or split squats: Thursday\'s jump squats covered those and the long run is Sunday. Just clamshells 2×15, side-lying leg raises 2×12, tibialis raises 2×15, then a walk. HRV 36 (normal; 33–47), sleep 6h04. Weight 172.4.'],
     ['Sun 1/3','long','Easy trail 6 mi','Walk the climbs. 250–300 cal/hr if it goes past an hour.']]}
 ];
 
@@ -649,7 +649,7 @@ window.addEventListener('load',()=>{const el=CUR>=0&&document.getElementById('we
    routine (or any session touching the repo). status comes from the Coros
    sleep-HRV assessment: low | below | normal | above. Shows stale styling when
    the date is more than a day old so old numbers never pass as fresh. */
-const READY = {date:'2026-12-31', hrv:38, lo:34, hi:48, status:'normal', recovery:null};
+const READY = {date:'2027-01-02', hrv:36, lo:33, hi:47, status:'normal', recovery:null};
 (function readiness(){
   const el=document.getElementById('ready');
   if(!el||!READY.date)return;
@@ -684,7 +684,8 @@ const FUEL = {goal:155, start:'2026-11-30', base:1800, floor:1600, protein:[100,
     ['2026-12-29',173.0,1935,86,623],
     ['2026-12-30',172.2,1745,101,null],
     ['2026-12-31',172.6,2865,81,964],
-    ['2027-01-01',null,2100,92,null]
+    ['2027-01-01',null,2100,92,null],
+    ['2027-01-02',172.4,null,null,null]
   ]};
 (function fuel(){
   const el=document.getElementById('fuel');
